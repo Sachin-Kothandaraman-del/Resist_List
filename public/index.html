@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ResistList — The Anti-Dopamine Store</title>
+  <meta name="description" content="A fake store that rewards you for NOT buying." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛒</text></svg>" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <canvas id="confetti"></canvas>
+
+  <!-- ===== Auth gate (shown when signed out) ===== -->
+  <section class="auth-gate" id="authGate">
+    <div class="auth-card">
+      <div class="auth-brand"><span>🛒🚫</span><h1>ResistList</h1></div>
+      <p class="auth-tag">The store that pays you to <em>not</em> buy. Get the dopamine of
+        ordering — bank the money, earn the points.</p>
+
+      <div class="auth-switch">
+        <button class="auth-tab is-active" data-auth="login">Log in</button>
+        <button class="auth-tab" data-auth="register">Create account</button>
+      </div>
+
+      <form id="authForm" autocomplete="off">
+        <label>Username<input id="authUser" type="text" autocomplete="username" placeholder="e.g. sachin" /></label>
+        <label>Password<input id="authPass" type="password" autocomplete="current-password" placeholder="at least 4 characters" /></label>
+        <div class="auth-error" id="authError"></div>
+        <button class="auth-submit" id="authSubmit" type="submit">Log in</button>
+      </form>
+      <p class="auth-hint" id="authHint">New here? <a href="#" data-auth="register">Create an account</a> — it's local to this server.</p>
+    </div>
+  </section>
+
+  <!-- ===== App (shown when signed in) ===== -->
+  <header class="topbar app-only">
+    <div class="brand">
+      <span class="brand-mark">🛒🚫</span>
+      <div class="brand-text"><strong>ResistList</strong><small>the anti-dopamine store</small></div>
+    </div>
+
+    <div class="stats" id="stats"></div>
+
+    <div class="account" id="account">
+      <button class="cart-btn" id="cartBtn" aria-label="Open cart">🛍️ <span id="cartCount" class="cart-count">0</span></button>
+      <button class="icon-btn" id="settingsBtn" title="Settings" aria-label="Settings">⚙️</button>
+      <div class="who"><span id="whoName">—</span><button id="logoutBtn" class="link-btn">log out</button></div>
+    </div>
+  </header>
+
+  <section class="levelband app-only" id="levelband"></section>
+  <section class="goalstrip app-only" id="goalStrip"></section>
+
+  <nav class="tabs app-only" id="tabs">
+    <button class="tab is-active" data-tab="store">🏬 Store</button>
+    <button class="tab" data-tab="progress">🎯 Progress</button>
+    <button class="tab" data-tab="temptations">🧲 Temptations</button>
+    <button class="tab" data-tab="achievements">🏅 Achievements</button>
+    <button class="tab" data-tab="history">🧾 History</button>
+  </nav>
+
+  <main class="wrap app-only">
+    <section class="panel is-active" id="panel-store">
+      <div class="chips" id="catChips"></div>
+      <div class="grid" id="grid"></div>
+    </section>
+
+    <!-- Progress: goals + charts -->
+    <section class="panel" id="panel-progress">
+      <div class="section-head"><h2>🎯 Savings goals</h2></div>
+      <form class="line-form" id="goalForm">
+        <input id="goalName" placeholder="What are you saving for?" maxlength="60" />
+        <div class="input-money"><span>$</span><input id="goalTarget" type="number" min="1" step="10" placeholder="1000" /></div>
+        <button class="btn-mini" type="submit">Add goal</button>
+      </form>
+      <div id="goalsList"></div>
+
+      <div class="section-head spaced"><h2>📊 Insights</h2></div>
+      <div id="insightStats" class="stat-cards"></div>
+      <div class="chart-card"><h3>Banked over time</h3><div id="chartSavings"></div></div>
+      <div class="chart-card"><h3>Resisted by category</h3><div id="chartCategories"></div></div>
+    </section>
+
+    <!-- Temptations: real-world cooling-off -->
+    <section class="panel" id="panel-temptations">
+      <div class="tempt-intro">
+        <h2>🧲 Tempted by something real?</h2>
+        <p>Add it, let it cool off, then decide. Most urges fade before the timer ends — and if you
+          still resist, you bank the money for real.</p>
+      </div>
+      <form class="line-form wrap-form" id="temptForm">
+        <input id="temptName" placeholder="e.g. AirPods Pro" maxlength="80" />
+        <div class="input-money"><span>$</span><input id="temptPrice" type="number" min="1" step="1" placeholder="249" /></div>
+        <input id="temptUrl" placeholder="link (optional)" maxlength="300" />
+        <select id="temptDuration">
+          <option value="20m">Cool off: 20 min</option>
+          <option value="1h">Cool off: 1 hour</option>
+          <option value="24h" selected>Cool off: 24 hours</option>
+          <option value="48h">Cool off: 48 hours</option>
+        </select>
+        <button class="btn-mini" type="submit">Start cooling ⏳</button>
+      </form>
+      <div id="temptList"></div>
+    </section>
+
+    <section class="panel" id="panel-achievements">
+      <div class="ach-grid" id="achGrid"></div>
+    </section>
+
+    <section class="panel" id="panel-history">
+      <div class="history-head">
+        <h2>Resisted orders</h2>
+        <button class="btn-ghost danger" id="resetBtn">Reset progress</button>
+      </div>
+      <div id="historyList"></div>
+    </section>
+  </main>
+
+  <!-- Cart drawer -->
+  <div class="overlay" id="overlay"></div>
+  <aside class="drawer" id="drawer" aria-label="Cart">
+    <div class="drawer-head">
+      <h2>Your cart</h2>
+      <button class="icon-btn" id="closeCart" aria-label="Close">✕</button>
+    </div>
+    <div class="drawer-body" id="cartItems"></div>
+    <div class="drawer-foot">
+      <div class="cart-total-row"><span>You're about to "spend"</span><strong id="cartTotal">$0.00</strong></div>
+      <div class="cart-hours" id="cartHours"></div>
+      <p class="resist-line">Resist it instead — bank the cash and earn points.</p>
+      <button class="btn-resist" id="resistBtn" disabled>Resist &amp; Bank It 💚</button>
+    </div>
+  </aside>
+
+  <!-- Confirmation modal -->
+  <div class="modal-overlay" id="modalOverlay"><div class="modal" id="modal" role="dialog" aria-modal="true"></div></div>
+
+  <!-- Onboarding modal -->
+  <div class="modal-overlay" id="onboardOverlay">
+    <div class="modal sheet" id="onboard" role="dialog" aria-modal="true">
+      <div class="check">👋</div>
+      <h2>Welcome aboard</h2>
+      <p class="sheet-sub">Two quick numbers make the nudges hit harder. Both optional, both editable later.</p>
+      <label class="field">Monthly "fun money" budget
+        <div class="input-money"><span>$</span><input id="obBudget" type="number" min="0" step="10" placeholder="400" /></div>
+      </label>
+      <label class="field">Your hourly wage
+        <div class="input-money"><span>$</span><input id="obWage" type="number" min="0" step="1" placeholder="30" /></div>
+        <small>So a $129 buy can show as "hours of your life".</small>
+      </label>
+      <button class="done-btn" id="obSave">Start resisting →</button>
+      <button class="link-btn center" id="obSkip">skip for now</button>
+    </div>
+  </div>
+
+  <!-- Settings modal -->
+  <div class="modal-overlay" id="settingsOverlay">
+    <div class="modal sheet" id="settings" role="dialog" aria-modal="true">
+      <button class="icon-btn close-x" id="settingsClose" aria-label="Close">✕</button>
+      <h2>Settings</h2>
+      <label class="field">Monthly "fun money" budget
+        <div class="input-money"><span>$</span><input id="setBudget" type="number" min="0" step="10" placeholder="400" /></div>
+      </label>
+      <label class="field">Your hourly wage
+        <div class="input-money"><span>$</span><input id="setWage" type="number" min="0" step="1" placeholder="30" /></div>
+      </label>
+      <button class="done-btn" id="setSave">Save</button>
+    </div>
+  </div>
+
+  <div class="toasts" id="toasts"></div>
+  <script src="app.js" type="module"></script>
+</body>
+</html>
