@@ -29,18 +29,24 @@ It's a dopamine loop hijacked for good: the urge gets its little ceremony, your 
 
 ## Tech
 
-- **Backend:** Node + Express, REST API, **SQLite** (`better-sqlite3`) for storage, accounts with
-  salted password hashing (Node's built-in `crypto.scrypt`) and cookie sessions.
-- **Frontend:** vanilla HTML/CSS/JS single-page app (no build step), served by the same server.
+- **Backend:** Node + Express, REST API, **Postgres** (`pg`) for storage (Supabase in
+  production), accounts with salted password hashing (Node's built-in `crypto.scrypt`) and
+  cookie sessions.
+- **Frontend:** vanilla HTML/CSS/JS single-page app (no build step).
+- **Deploy:** Vercel (the Express app runs as a serverless function via `api/index.js`).
 
-## Run it
+## Run it locally
+
+The app needs a Postgres database. Point it at your Supabase database (or any Postgres):
 
 ```bash
 npm install
+cp .env.example .env      # then put your DATABASE_URL in .env
 npm start
 ```
 
-Then open the URL it prints (e.g. **http://localhost:3000**).
+Then open the URL it prints (e.g. **http://localhost:3000**). Tables are created
+automatically on first run.
 
 > **Port handling:** it starts on `3000`, but if that's busy (Docker Desktop holds 3000 on
 > many Windows machines) it automatically walks forward to the next free port — `3001`,
@@ -61,8 +67,12 @@ Then open the URL it prints (e.g. **http://localhost:3000**).
 ## Project layout
 
 ```
-server.js              Express app + API routes + auth/session handling
-lib/db.js              SQLite connection + schema
+app.js                 The Express app (routes, auth/sessions) — shared
+server.js              Local entry: loads .env, listens on a port
+api/index.js           Vercel serverless entry (exports the app)
+vercel.json            Vercel routing (static + serverless function)
+schema.sql             Postgres schema (also auto-created on first run)
+lib/db.js              Postgres pool + schema bootstrap
 lib/auth.js            Password hashing + sessions (built-in crypto)
 lib/store.js           Per-user game logic: scoring, streaks, achievements
 lib/goals.js           Savings goals + crediting the active goal
@@ -71,9 +81,26 @@ lib/util.js            Tiny shared helpers
 data/catalog.js        The (fake) product catalog + categories
 data/levels.js         Resist levels
 data/achievements.js   Achievement definitions
-data/resistlist.db     SQLite database (created on first run)
 public/                Front-end SPA (index.html, styles.css, app.js)
 ```
+
+## Deploy to Vercel + Supabase
+
+**1. Create the Supabase database**
+- Create a project at [supabase.com](https://supabase.com).
+- **Project → Connect → Transaction pooler** and copy the URI (host ends in
+  `pooler.supabase.com:6543`). Put your DB password into it.
+- (Optional) paste `schema.sql` into the Supabase **SQL editor** and run it — otherwise the
+  app creates the tables on first request.
+
+**2. Deploy on Vercel**
+- Push this repo to GitHub (already done).
+- At [vercel.com](https://vercel.com) → **Add New → Project → Import** the repo.
+- Add an environment variable **`DATABASE_URL`** = the Transaction-pooler URI from step 1.
+- Deploy. Vercel serves `public/` statically and runs the API as a serverless function.
+
+> The **Transaction pooler** (port 6543) is important — it's built for serverless, where many
+> short-lived functions each open a connection.
 
 ## API
 

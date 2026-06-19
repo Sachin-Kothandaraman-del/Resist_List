@@ -1,8 +1,14 @@
 node_modules/
 .claude/
+.env
+.env.local
+.vercel
+
+# legacy SQLite files (no longer used; kept ignored for old checkouts)
 data/db.json
 data/resistlist.db
 data/resistlist.db-wal
 data/resistlist.db-shm
+
 npm-debug.log*
 .DS_Store
