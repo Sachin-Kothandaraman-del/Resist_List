@@ -546,6 +546,8 @@ function closeModal(sel) {
 function openSettings() {
   $('#setBudget').value = user.monthlyBudget ?? '';
   $('#setWage').value = user.hourlyWage ?? '';
+  $('#delConfirm').hidden = true;
+  $('#delPass').value = '';
   openModal('#settingsOverlay');
 }
 async function saveSettings(budgetEl, wageEl, overlay) {
@@ -643,6 +645,25 @@ function wireApp() {
   $('#logoutBtn').addEventListener('click', async () => {
     await api.post('/api/auth/logout');
     location.reload();
+  });
+
+  // Delete account
+  $('#delAccToggle').addEventListener('click', () => {
+    $('#delConfirm').hidden = !$('#delConfirm').hidden;
+  });
+  $('#delAccGo').addEventListener('click', async () => {
+    const password = $('#delPass').value;
+    if (!password) {
+      toast('Enter your password to confirm.');
+      return;
+    }
+    if (!confirm('Permanently delete your account and all its data? This cannot be undone.')) return;
+    try {
+      await api.post('/api/account/delete', { password });
+      location.reload();
+    } catch (err) {
+      toast('⚠️ ' + err.message);
+    }
   });
 
   // Goals

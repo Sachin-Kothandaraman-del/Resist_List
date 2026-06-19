@@ -571,6 +571,22 @@ body:not(.signed-in) .app-only { display: none; }
 .input-money input:focus { outline: none; }
 .close-x { position: absolute; top: 14px; right: 14px; }
 
+/* ---------- Settings danger zone ---------- */
+.danger-zone { margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--line); }
+.danger-zone .link-btn.danger { color: var(--danger); font-size: 13px; }
+.del-confirm { margin-top: 12px; }
+.del-confirm p { color: var(--muted); font-size: 13px; line-height: 1.5; margin: 0 0 10px; }
+.del-confirm input {
+  width: 100%; background: #0c1120; border: 1px solid var(--line); color: var(--text);
+  border-radius: 11px; padding: 11px 13px; font-size: 14px; margin-bottom: 10px;
+}
+.del-confirm input:focus { outline: none; border-color: var(--danger); }
+.btn-danger {
+  width: 100%; border: none; background: var(--danger); color: #1a0606;
+  font-weight: 800; font-size: 14px; padding: 12px; border-radius: 12px; cursor: pointer;
+}
+.btn-danger:hover { filter: brightness(1.06); }
+
 /* ---------- Goal strip (always visible) ---------- */
 .goalstrip { max-width: 1100px; margin: 12px auto 0; padding: 0 22px; }
 .goal-strip-card {

@@ -145,6 +145,16 @@ app.post('/api/reset', authRequired, async (req, res) => {
   }
 });
 
+app.post('/api/account/delete', authRequired, async (req, res) => {
+  try {
+    await store.deleteAccount(req.user.id, (req.body || {}).password);
+    clearSessionCookie(res);
+    res.json({ ok: true });
+  } catch (e) {
+    fail(res, e);
+  }
+});
+
 // ---- Savings goals ----
 app.post('/api/goals', authRequired, async (req, res) => {
   try {

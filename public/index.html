@@ -166,6 +166,16 @@
         <div class="input-money"><span>$</span><input id="setWage" type="number" min="0" step="1" placeholder="30" /></div>
       </label>
       <button class="done-btn" id="setSave">Save</button>
+
+      <div class="danger-zone">
+        <button class="link-btn danger" id="delAccToggle">Delete my account…</button>
+        <div class="del-confirm" id="delConfirm" hidden>
+          <p>This permanently erases your account and all savings, points, goals, streaks, and
+            history. It cannot be undone.</p>
+          <input id="delPass" type="password" placeholder="Enter your password to confirm" autocomplete="current-password" />
+          <button class="btn-danger" id="delAccGo">Delete forever</button>
+        </div>
+      </div>
     </div>
   </div>
 
